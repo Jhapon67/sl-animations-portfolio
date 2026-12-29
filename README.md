@@ -1,62 +1,126 @@
-# SL Animations website — start here
+# SL Animation portfolio
 
-This folder contains the whole website. In VS Code, use the **Explorer** (the files icon on the left) to see these files at the top level of `SL Website`. The original Java starter files in `src` are not used by this website.
+An expressive, responsive portfolio built with React, TypeScript, Vite, React Router, and custom CSS. The live archive includes the artwork and animation files in `public/`.
 
-## What to open or edit
+## Run locally
 
-| File | What it controls | When you want to... |
-| --- | --- | --- |
-| `index.html` | Homepage content and sections | Change text or navigation |
-| `art-gallery.html` | Separate page showing all artwork | Change the gallery page structure |
-| `artworks.js` | Shared list of artwork paths and titles | Add, remove, or rename gallery artwork |
-| `theme.js` | Shared light/dark theme behavior | Change how the theme is saved or applied |
-| `styles.css` | Colors, layout, responsive design, motion | Change the look, spacing, colors, or effects |
-| `script.js` | Social/shop links, commission status, sound effects, homepage shuffle | Update links, commissions, or slideshow behavior |
-| `gallery.js` | Builds the gallery page from `artworks.js` | Change how gallery images are displayed |
-| `.vscode/extensions.json` | Suggested VS Code extensions | See the editor tools recommended for this project |
+Install a current Node.js LTS release, then from this folder run:
 
-### Common updates
+```sh
+npm install
+npm run dev
+```
 
-- **Add artwork:** Copy the image into `assets/artwork/`, then add its exact path and display title to the list in `artworks.js`. It will appear on the Art Gallery page and in the homepage shuffle.
-- **Update a link:** In `script.js`, edit the matching value in `siteConfig`.
-- **Edit the shop:** In `index.html`, find `id="shop"`. Each product card has its title and a Buy link to its Ko-fi listing. These Buy links open in the current tab.
-- **Change the YouTube video:** In `index.html`, find the `youtube-section` and replace the video ID in the iframe URL with the ID from your YouTube video link.
-- **Open commissions:** Set `commissionsOpen: true` in `script.js`. The request button then opens the Google Form.
-- **Theme:** Use the Light mode / Dark mode button in either page's header. The choice is remembered and shared between both pages in this browser.
-- **Homepage artwork preview:** It shuffles automatically every 9 seconds. Use the arrows over the image to move backward or forward; automatic shuffle continues. The separate Art Gallery page shows all listed artwork.
-- **Sounds:** Hover and click tones become available after the visitor's first pointer or keyboard interaction. The first tone waits for the browser to unlock audio; there is no sound on/off button.
-- **Adjust the color palette:** The main colors are the variables at the top of `styles.css`. Light mode uses the palette's lavender and violet shades; dark mode uses its deep-violet shades.
+Open the local URL printed by Vite. To verify a production build:
 
-## Design direction
+```sh
+npm run build
+npm run preview
+```
 
-The homepage uses the supplied `Kyru.png` as the artist icon and introduces SL Animations as a solo artist. Its saturated, exaggerated menu and header navigation use offset color shapes on hover, without distorting the text. The homepage artwork preview shuffles every nine seconds with directional slides, while the separate Art Gallery page displays every image in `artworks.js`. Light/dark mode stays consistent between both pages.
+### Start on Windows without keeping VS Code open
 
-## Add your own artwork
+Double-click `start-website.bat` in the project folder. It starts Vite in the
+background on port 5173, opens the site in the default browser, and continues
+running after VS Code is closed. Double-click it again to reopen the site; it
+reuses the existing server instead of starting another one. After restarting
+Windows, run the launcher again.
 
-1. Copy each image into `assets/artwork/`, then note its exact filename. `Kyru.png` powers the profile icon.
-2. Add an entry to the list in `artworks.js`, using the relative path and the title you want used for its alternative text:
+When testing from another device on the same Wi-Fi network, use the computer's local
+IP address, for example `http://192.168.1.20:5173/`. Windows may request firewall
+permission the first time; allow access on private networks.
 
-   ```js
-   { src: "assets/artwork/my-artwork.png", title: "My artwork" }
+The app uses client-side routes, so deploy it to a static host configured to serve `index.html` for unknown routes.
+
+## Deploy to Vercel
+
+The root `vercel.json` selects Vite, builds with `npm run build`, publishes `dist/`, and rewrites deep links to the SPA entry point so routes such as `/shop` and `/art-gallery` work when opened or refreshed directly.
+
+1. Push the project files, including `package.json`, `package-lock.json`, and `vercel.json`, to the Git branch connected to Vercel.
+2. In Vercel Project Settings → Build and Deployment, set **Root Directory** to the folder containing `package.json` and `vercel.json` (the repository root for this project).
+3. Use **Vite** as the Framework Preset. The build command and output directory are configured in `vercel.json` as `npm run build` and `dist`.
+4. Redeploy the latest commit. Check the deployment log for a successful Vite production build, then test both `/` and a direct route such as `/art-gallery`.
+
+## Add or update portfolio content
+
+### Artwork
+
+1. Copy image files (PNG, JPG, JPEG, WEBP, or GIF) to `public/assets/artwork/`.
+2. Add an entry to the `artworks` array in `src/data/portfolio.ts`:
+
+   ```ts
+   { src: "/assets/artwork/my-artwork.png", title: "My artwork", category: "Illustrations" }
    ```
 
-3. To show a character cut out over a colored background, remove its background in an image editor and export as a **PNG with transparency** (or transparent WebP). JPEG does not keep transparency, and CSS cannot reliably remove an image background.
-4. Save the files and preview with Live Server. The gallery displays one image at a time and keeps the original aspect ratio.
+3. Use a unique `src` and keep the path and filename exact. Optional `description` and `date` fields appear in the artwork detail view. Only categories used by artwork entries are shown as gallery filters.
 
-You can remove backgrounds locally with a graphics editor such as GIMP or Photoshop, then export a transparent PNG. For unreleased artwork, avoid uploading it to an online background-removal service unless you are comfortable with that service handling the image. Or attach the artwork here and I can help place it and tune the crop, layout, and colors.
+`public/assets/artwork/Kyru.png` is the current profile/brand image. Replace the file to use another image, or change `logoImage` and `profileImage` in `src/config/siteConfig.ts`.
 
-## Preview it on your computer
+### Animations and video
 
-1. In VS Code, select **File → Open Folder...** and open this `SL Website` folder.
-2. In the Explorer, right-click `index.html` and select **Open with Live Server**. Your browser opens the local preview and refreshes when you save.
-3. If you don't see that menu item, open the Extensions view and make sure **Live Server** is installed and enabled. You can also double-click `index.html` in File Explorer to open a basic preview.
+The local MP4 clips are registered in the `animations` array in `src/data/portfolio.ts`. To add another:
 
-Live Server and Prettier are installed for this VS Code setup. Prettier can format HTML, CSS, and JavaScript: right-click an open file and choose **Format Document**.
+1. Put it in `public/animations/`.
+2. Add an item to the `animations` array in `src/data/portfolio.ts`:
 
-## Shop and external services
+   ```ts
+   {
+     src: "/animations/my-loop.mp4",
+     title: "My loop",
+     description: "A short description.",
+     category: "Animation",
+     type: "video",
+     thumbnail: "/animations/my-loop-poster.jpg",
+     duration: "00:12"
+   }
+   ```
 
-Ko-fi handles payments; this website does not collect card details. The shop section displays the supplied products in the website's design, then sends a Buy click to the corresponding Ko-fi listing in the current tab. The complete Ko-fi page cannot reliably be embedded here because Ko-fi restricts framing.
+For a GIF, use `type: "gif"`; `src` is both the displayed animation and its preview unless a separate `thumbnail` is supplied. The selected clip previews muted in the carousel; visitors can open it for playback controls.
 
-## Publish online
+### Shop products
 
-Push this folder to a GitHub repository, then import that repository into Vercel. This is a static website: no build command is required. Leave the output directory at the project root (or enter `.` if Vercel requires a value).
+Add, edit, or remove entries in the `products` array in `src/data/portfolio.ts`. Each product needs a title, short description, Ko-fi listing URL, cover label, and cover color. A `price` is optional: leave it out when pricing is not known and the site will direct visitors to check Ko-fi. Purchases always open the configured external listing; this site does not process payments.
+
+The Ko-fi profile URL and product listing URLs are separate: update `kofiProfileUrl` in `src/config/siteConfig.ts` for the profile and `kofiUrl` on each product for its listing.
+
+### Site details and external links
+
+Edit `src/config/siteConfig.ts` to update:
+
+- The site name, logo, and profile image.
+- Logo image.
+- Artist bio, interests, skills, and software (leave arrays empty until you want to publish them).
+- YouTube channel and optional featured YouTube video ID.
+- Ko-fi profile and Google Forms commission application URLs.
+- Commission availability (`commissionsOpen`).
+- Contact email and contact/social links.
+- Default theme.
+- Sound default (sound is only unlocked after the visitor interacts with the page).
+
+The current commission form and Ko-fi/social links are configured in the project. Commission requests are marked closed by default. Change `commissionsOpen` only when applications are actually open. `contactEmail` is empty by default; artwork/animation inquiries use the configured contact URL as the fallback. Add an email address to enable title-prefilled `mailto:` inquiries.
+
+## Features
+
+- Seven React Router destinations: Home, Shop, About, Commissions, Art Gallery, Animation Gallery, and Behind the Scenes.
+- A responsive, touch-friendly menu; persistent dark/light themes; and optional interface sound saved in local storage.
+- The sound toggle starts on, but synthesized, subtle Web Audio tones are only unlocked after the visitor interacts with the page. Turning sound off prevents further UI tones.
+- The homepage carousel shuffles its order for each visit, advances every five seconds, pauses on hover/focus, supports manual arrows and artwork preview, and disables autoplay for reduced-motion preferences.
+- Category filters and an accessible artwork detail dialog with previous/next navigation and inquiry links.
+- Animation player dialogs for registered MP4, WEBM, or GIF files, plus the YouTube playlist embed.
+- Ko-fi product links open in a new tab with safe `noopener noreferrer` settings.
+- Reduced-motion styling, keyboard focus indicators, responsive layouts, and original abstract motion graphics.
+
+## Project map
+
+```text
+src/
+  App.tsx                 Shared UI and route pages
+  config/siteConfig.ts    Artist, contact, and external-service settings
+  data/portfolio.ts       Artwork, animation, and shop entries
+  main.tsx                React entry point
+  styles.css              Themes, responsive layout, and motion
+public/
+  assets/artwork/         Existing artwork and profile image
+  animations/             Add animation/video files here
+  sounds/                 Reserved for replaceable sound assets
+```

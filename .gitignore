@@ -1,6 +1,9 @@
-/src/
 /bin/
 /lib/
+node_modules/
+dist/
+/.vercel/
+*.local
 /.vscode/launch.json
 /.vscode/settings.json
-/assets/artwork/README.txt
+.vercel
